@@ -235,13 +235,13 @@ PDN guidance that follows directly from those numbers:
 - at `0.71 V`, tens of millivolts of IR drop are several percent of the rail -
   measure remote-sense placement against your layout, not a reference design
 
-### Swept clock-voltage envelope
+### Swept clock-voltage points
 
-`[BZM2-PWR-003]`
+`[BZM2-PWR-003]` `[BZM2-THM-011]` `[BZM2-CAL-010]`
 
 The public single-ASIC sweep cited in the table above runs one part at 25 clocks, each row at one core voltage and
-one junction temperature. Read as an envelope over core voltage, it gives for a core voltage `V` the highest clock
-the sweep ran the part at with its core voltage at or below `V`:
+one junction temperature. Grouped by core voltage, the highest clock it ran the part at with its core voltage at or
+below each value is:
 
 | core voltage at or above | highest swept clock | junction temperature of that row |
 | --- | --- | --- |
@@ -259,18 +259,23 @@ the sweep ran the part at with its core voltage at or below `V`:
 | `0.800 V` | `1.80 GHz` | `70 C` |
 | `0.810 V` | `1.85 GHz` | `75 C` |
 
-How to use it:
+**These are operating points of one part, not a limit.**
 
-- It is one part of one lot, swept at junction temperatures from `48 C` to `85 C`. It is a characterized point
-  set, not a rating: other parts may hold more or less at the same voltage, and a host still judges each part by its
-  own error rate.
-- Below `0.680 V` the sweep has no row, so the envelope gives no clock there; above `0.810 V` it gives no more than
-  `1.85 GHz`.
-- None of its rows is above `85 C`, the top of the operating junction range; a part run hotter is outside it.
+- The vendor characterization holds the core voltage fixed and moves the junction temperature, and the clock the part
+  holds rises with it: at `0.70 V` from about `1.00 GHz` near `52 C` to `1.25 GHz` at `85 C` to `89 C`, and at
+  `0.71 V` from `1.00 GHz` at `45 C` to `1.35 GHz` at `89 C`. A row above is one temperature on that curve.
+- Parts in a system exceed these points at the same voltage. On an RDS at a nominal `0.702 V` per ASIC (a `17.55 V`
+  stack of 25 levels), the stock calibration stored clocks up to `1.30 GHz` (RDS-PROF-01 `r3-20261021T191033Z`), and
+  the Mujina reference firmware's tuner held parts at up to `1.26875 GHz` (MJ-TUNE-04 `lj0-20261202T120827Z`) and
+  `1.28125 GHz` (MJ-TUNE-04 `fx1-20261202T144901Z`) at a supply read-back of `17.58 V`.
+- So neither the sweep nor the characterization is an upper bound on the clock at a voltage, and no public source
+  states a rated maximum clock for the part. The PLLs themselves span `16 MHz` to `3200 MHz`
+  ([Internal PLLs](#internal-plls)), which bounds what can be programmed, not what the part holds. A host that needs an
+  absolute top must take it from measurement on its own parts and label it as such.
+- Below `0.680 V` and above `0.810 V` the sweep has no row. Every row lies at or under `85 C`, the top of the operating
+  junction range.
 - On a series stack the core voltage of each ASIC is the stack voltage divided by its series levels (one ASIC's two
   internal stacks, [Core Rails And Voltage Architecture](#core-rails-and-voltage-architecture), make up one level).
-- No public source states a rated maximum clock for the part. The PLLs themselves span `16 MHz` to `3200 MHz`
-  ([Internal PLLs](#internal-plls)), which bounds what can be programmed, not what the part holds.
 
 ### What a J/TH figure counts
 

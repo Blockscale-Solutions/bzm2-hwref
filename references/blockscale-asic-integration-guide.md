@@ -564,6 +564,24 @@ A one-device board runs the same flow and still writes an ID; see
 `NOOP` is the simplest chain-liveness check. Its reply, and the spelling trap
 in it, are in the protocol reference under [`NOOP`](blockscale-uart-protocol-reference.md#noop).
 
+### Per-part identity
+
+`[BZM2-UART-012]`
+
+The part carries no identifier that a host can read over the UART to tell one part from another: no serial number,
+lot, wafer or die position is exposed in its register set. The only per-part number on a chain is the `ASIC_ID` the
+host writes during enumeration, and that is a position in chain order, not a property of the silicon. A test-access
+identification code exists, but it names the part type, not the individual part, and it is not on the UART.
+
+What follows for a host that keeps per-part records (operating points, error history, a learned clock):
+
+- Key each record by the board's own identity and the part's position on its chain. A record cannot follow a part
+  that moves to another board or position.
+- Re-check the binding by behaviour before trusting a stored record: a board's pattern of per-part die temperatures
+  repeats from run to run ([Board identity](rds-measured-reference.md#board-identity)), and so does each part's
+  clock at a fixed error ([Per-part clocks across calibrations](rds-measured-reference.md#per-part-clocks-across-calibrations)).
+  A pattern that no longer matches means a board or a part was changed.
+
 ### Broadcast and multicast
 
 The ASIC supports:
@@ -788,6 +806,32 @@ available.
 Open questions in this section: the sensor-to-junction offset, which threshold table the stock daemon applies per
 strategy, and damage or wear data on the sensor reading.
 
+### Junction temperature and the clock a part holds
+
+`[BZM2-THM-010]` `[BZM2-CAL-006]`
+
+The vendor characterization holds the core voltage fixed and moves the junction temperature. At each voltage there is
+a band of junction temperatures over which the part holds its clock at a steady efficiency, and the band narrows as
+the voltage falls, by its lower edge rising: from about `30 C` to `80 C` at `0.73 V`, `45 C` to `80 C` at `0.71 V`,
+`55 C` to `80 C` at `0.69 V`, and only `70 C` to `80 C` at `0.68 V`. Below the band the part is too cold for that
+clock at that voltage. The vendor restricts one speed grade to clocks of at least `1.1 GHz` for the same reason: at
+lower clocks its junction would sit below the operating range. Above `85 C` throughput falls (see
+[Temperature thresholds](#temperature-thresholds)).
+
+On an RDS near `345 mV` per internal stack, a fit of each part's error ratio against its clock and its own sensor
+reading gives fewer errors at a fixed clock as the part warms, the same direction; the fit is confounded with fan duty
+and load, and another reading of the same unit disagreed in sign
+([Error ratio against the part's own temperature](rds-measured-reference.md#error-ratio-against-the-parts-own-temperature)).
+
+What follows for a host:
+
+- Treat a clock learned at one junction band as a statement about that band. Do not carry a clock learned warm to a
+  cold start at a low voltage without re-judging it.
+- Key stored per-part operating points by voltage and by a band of the part's own sensor reading, and record the band
+  each one was proven in.
+- When predicting a band that has not been measured, move toward the lower clock, since the direction of the
+  temperature effect is not settled for every voltage.
+
 ### Voltage sensing
 
 The three voltage channels and what each one means electrically are under
@@ -995,6 +1039,31 @@ same ASICs every time. What to take from this for a calibration design:
   the ASICs looks the same as a tail and is handled the same way, per ASIC.
 - **Do not pool "everything but the tail".** Trimming removes the ASICs that have to be counted, and a trimmed pool
   needs a trim fraction that nothing measured sizes.
+
+### Speed grades and the per-part spread
+
+`[BZM2-CAL-007]` `[BZM2-CAL-008]` `[BZM2-CAL-009]`
+
+Parts are sorted into speed grades at final test, by their leakage current at a fixed core voltage and by their pass
+rate at a fixed fast clock and junction temperature. Parts of different grades are not to be mixed in one system. A
+grade bounds a part; it does not fix the clock the part holds, and the part does not report its grade.
+
+Within one system the spread is large and it repeats. On an RDS, the stock calibration's per-part clocks at one
+setpoint spread by about `45 MHz` (one standard deviation), and a repeat calibration twelve days later put each part
+back within `6.25 MHz` for more than half of them and within `25 MHz` for nearly all
+([Per-part clocks across calibrations](rds-measured-reference.md#per-part-clocks-across-calibrations)). A part's rank
+largely survives a change of voltage. The repeat agreed least when the room was several degrees warmer.
+
+What follows for a per-part record:
+
+- Store an estimate with its uncertainty, per voltage and temperature band, not a single clock. A part's clock at a
+  fixed error scatters from run to run by more than one run's counting error explains; that scatter is a floor on how
+  tight a stored value can be for the next start, so pool runs to estimate the part's mean and keep the scatter as a
+  measured quantity.
+- Start each boot from a clock the record has proven in the same band, or from the low side of the record's range,
+  and judge it again before relying on it.
+- A grade computed from the record (where a part sits in the system's spread) is a host's own label. It is not the
+  vendor's speed grade.
 
 ### Calibration inputs that should be board-specific
 

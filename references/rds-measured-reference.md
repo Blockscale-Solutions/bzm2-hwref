@@ -618,3 +618,94 @@ difference is not explained.
 
 The calibration guidance that follows from these runs is in the Integration Guide,
 [How far a pooled error ratio can be trusted](blockscale-asic-integration-guide.md#how-far-a-pooled-error-ratio-can-be-trusted).
+
+## Per-part clocks across calibrations
+
+`[BZM2-CAL-008]` `[BZM2-CAL-009]`
+
+The stock firmware stores one clock per PLL for every part after its calibration, one map per stock strategy. These
+are the maps its calibrations wrote at the start of the holds above, plus one earlier calibration at the regular
+setpoint. In every map both PLLs of each part carry the same clock. Ambient is the stock firmware's own boot-time
+estimate, written into the map.
+
+| map | written by | setpoint | ambient estimate | per-part clock, mean | spread (one standard deviation) |
+|---|---|---|---|---|---|
+| regular-cal | `RDS-CAL-03` `20261009T174718Z` | `17,550 mV` | `20.5 C` | `1163.9 MHz` | `47.3 MHz` |
+| low-1 | `r1-20261021T063723Z` | `17,150 mV` | `20.0 C` | `1011.8 MHz` | `43.0 MHz` |
+| regular-1 | `r3-20261021T191033Z` | `17,550 mV` | `22.5 C` | `1167.0 MHz` | `45.4 MHz` |
+| high-1 | `r5-20261022T023030Z` | `18,100 mV` | `26.5 C` | `1329.2 MHz` | `52.3 MHz` |
+| high-2 | `r5-20261022T140005Z` | `18,100 mV` | `21.0 C` | `1322.0 MHz` | `46.8 MHz` |
+| hp2-1 | `r7-20261022T210432Z` | `18,400 mV` | `22.5 C` | `1443.2 MHz` | `42.1 MHz` |
+| hp2-2 | `r7-20261023T035144Z` | `18,450 mV` | `22.0 C` | `1443.9 MHz` | `40.6 MHz` |
+| hp2-3 | `r7-20261026T015213Z` | `18,450 mV` | `20.5 C` | `1440.6 MHz` | `39.0 MHz` |
+
+Each part's clock in one map against the same part's clock in another (300 parts, the three boards pooled):
+
+| pair | correlation (Pearson r) | difference, mean | difference, standard deviation | parts within `6.25 MHz` | within `25 MHz` |
+|---|---|---|---|---|---|
+| regular-cal against regular-1 (twelve days apart) | `0.921` | `+3.1 MHz` | `18.5 MHz` | 171 | 282 |
+| hp2-1 against hp2-2 | `0.952` | `+0.7 MHz` | `12.9 MHz` | 212 | 298 |
+| hp2-2 against hp2-3 | `0.869` | `-3.3 MHz` | `20.4 MHz` | 168 | 278 |
+| high-1 against high-2 (ambient estimates `5.5 C` apart) | `0.654` | `-7.2 MHz` | `41.6 MHz` | 94 | 209 |
+| low-1 against regular-1 | `0.820` | `+155.2 MHz` | `26.6 MHz` | - | - |
+| regular-1 against high-2 | `0.821` | `+155.0 MHz` | `27.7 MHz` | - | - |
+| high-2 against hp2-3 | `0.897` | `+118.6 MHz` | `20.9 MHz` | - | - |
+| low-1 against hp2-3 | `0.797` | `+428.8 MHz` | `26.4 MHz` | - | - |
+
+What the tables show:
+
+- **The spread between parts is several times the repeat scatter.** At one setpoint the parts spread by `39` to
+  `52 MHz`; a repeat at that setpoint and a similar ambient moves a part by `13` to `20 MHz` (standard deviation of the
+  difference), and more than half of the parts land within one `6.25 MHz` fine step.
+- **A part's place in the spread survives a change of voltage.** Between strategies the whole board moves by
+  `119` to `155 MHz` per step, and the parts keep their order with r `0.80` to `0.90`.
+- **The repeat with the largest ambient difference agreed least.** The two high maps, `5.5 C` apart in ambient
+  estimate, correlate at `0.654`. One pair does not separate the ambient from any other difference between the two
+  calibrations.
+
+The same repeat, measured with the Mujina reference firmware's own error counts: in two consecutive runs at one
+setpoint, each part's error windows were fitted with one common clock slope (log-odds `0.0113` per MHz) to give the
+part's clock at an error ratio of `1.46 %`.
+
+| run | label | per-part estimate, median standard deviation |
+|---|---|---|
+| `bonanza.MJ-TUNE-04.lj1.20261202T091729Z` | lj1 | `5.8 MHz` |
+| `bonanza.MJ-TUNE-04.lj0.20261202T120827Z` | lj0 | `6.2 MHz` |
+
+The two runs' per-part figures correlate at r `0.970`. Their difference scatters with a standard deviation of
+`26.7 MHz`, against about `8.5 MHz` that the two runs' own estimates explain, so each part's clock at a fixed error
+moves by about `17 MHz` (one standard deviation) from one run to the next for reasons other than counting. *lj0*
+started from the clocks *lj1* ended at, which favours agreement.
+
+**Not measured:** whether the run-to-run movement follows temperature, the rail's readback, or neither; whether it
+drifts over weeks.
+
+## Error ratio against the part's own temperature
+
+`[BZM2-CAL-006]`
+
+A fit of the error windows of seven Mujina reference-firmware runs at the regular setpoint (16,859 windows of 300 s
+with at least 50 results each, 300 parts, one free offset per part; the stock maps of two calibrations name the clocks
+the runs held) against clock, the part's own sensor reading and its stack voltage gives the
+error's log-odds falling by `0.165` per `1 C` of the part's own reading at a fixed clock (standard error `0.0013`). At
+the fit's clock slope that is a part holding the same error about `15 MHz` higher per degree warmer.
+
+| label | run id (inputs of the fit) |
+|---|---|
+| fit-1 | `bonanza.MJ-TUNE-02.v17550m2.20261030T092911Z` |
+| record-b0 | `bonanza.MJ-TUNE-02.v17550r0.20261030T131846Z` |
+| record-b1 | `bonanza.MJ-TUNE-02.v17550r1.20261030T144115Z` |
+| repeat-1 | `bonanza.MJ-TUNE-02.v17550r2.20261030T112640Z` |
+| repeat-2 | `bonanza.MJ-TUNE-02.v17550r2.20261030T160549Z` |
+| repeat-3 | `bonanza.MJ-TUNE-02.v17550r2.20261030T174010Z` |
+| repeat-4 | `bonanza.MJ-TUNE-02.v17550s2.20261030T195256Z` |
+| regular-cal | `RDS-CAL-03` `20261009T174718Z` |
+| regular-1 | `r3-20261021T191033Z` |
+
+The direction agrees with the vendor characterization near this voltage
+([Junction temperature and the clock a part holds](blockscale-asic-integration-guide.md#junction-temperature-and-the-clock-a-part-holds)).
+The size is not settled: the fit's cells change fan duty and load together with temperature, the windows scatter
+about `16` times more than counting alone explains, and an hourly reading over a 44-hour run on the same unit
+(*at6m*, `bonanza.MJ-TUNE-04.at6m.20261112T133333Z`) moved the other way.
+
+**Not measured:** the effect at a fixed fan duty and load; the effect at other voltages.

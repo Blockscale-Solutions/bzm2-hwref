@@ -621,7 +621,7 @@ The calibration guidance that follows from these runs is in the Integration Guid
 
 ## Per-part clocks across calibrations
 
-`[BZM2-CAL-008]` `[BZM2-CAL-009]`
+`[BZM2-CAL-008]` `[BZM2-CAL-009]` `[BZM2-CAL-011]`
 
 The stock firmware stores one clock per PLL for every part after its calibration, one map per stock strategy. These
 are the maps its calibrations wrote at the start of the holds above, plus one earlier calibration at the regular
@@ -679,6 +679,23 @@ started from the clocks *lj1* ended at, which favours agreement.
 
 **Not measured:** whether the run-to-run movement follows temperature, the rail's readback, or neither; whether it
 drifts over weeks.
+
+**How far apart the parts of one board run.** The spread above is a standard deviation over 300 parts. Within one
+board, from its lowest part to its highest, at the regular setpoint:
+
+| record | per-board range, lowest to highest part | board mean above its lowest part |
+|---|---|---|
+| stock maps, regular-cal (`RDS-CAL-03` `20261009T174718Z`), boards 0, 1, 2 | `212.5`, `168.75`, `156.25 MHz` | `76.2`, `80.8`, `72.3 MHz` |
+| stock maps, regular-1 (`r3-20261021T191033Z`), boards 0, 1, 2 | `206.25`, `162.5`, `131.25 MHz` | `80.8`, `78.1`, `67.1 MHz` |
+| Mujina end clocks, `lj1-20261202T091729Z`, boards 0, 1, 2 | `237.5`, `193.75`, `231.25 MHz` | `94.8`, `103.8`, `137.1 MHz` |
+| Mujina end clocks, `lj0-20261202T120827Z`, boards 0, 1, 2 | `312.5`, `193.75`, `250.0 MHz` | `165.0`, `104.0`, `140.6 MHz` |
+
+Each stock figure takes the lower of a part's two PLL clocks; each Mujina figure is a part's last clock in the run, the
+mean of its two PLLs. Over all 300 parts the Mujina end clocks ran from `1031.25 MHz` at the 10th percentile to
+`1187.5 MHz` at the 90th in both runs. So the stock calibration itself leaves the parts of one series stack well over
+`100 MHz` apart, and keeps its board mean within about `80 MHz` of the lowest part. **Not measured:** whether a wider
+per-board range moves the stack's level voltages more than the level guard allows; the level deviation at a uniform
+clock is `[BZM2-RDS-005]`.
 
 ## Error ratio against the part's own temperature
 

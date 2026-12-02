@@ -235,6 +235,43 @@ PDN guidance that follows directly from those numbers:
 - at `0.71 V`, tens of millivolts of IR drop are several percent of the rail -
   measure remote-sense placement against your layout, not a reference design
 
+### Swept clock-voltage envelope
+
+`[BZM2-PWR-003]`
+
+The public single-ASIC sweep cited in the table above runs one part at 25 clocks, each row at one core voltage and
+one junction temperature. Read as an envelope over core voltage, it gives for a core voltage `V` the highest clock
+the sweep ran the part at with its core voltage at or below `V`:
+
+| core voltage at or above | highest swept clock | junction temperature of that row |
+| --- | --- | --- |
+| `0.680 V` | `1.00 GHz` | `72 C` |
+| `0.690 V` | `1.05 GHz` | `75 C` |
+| `0.700 V` | `1.15 GHz` | `70 C` |
+| `0.710 V` | `1.30 GHz` | `80 C` |
+| `0.730 V` | `1.40 GHz` | `77 C` |
+| `0.740 V` | `1.50 GHz` | `85 C` |
+| `0.750 V` | `1.55 GHz` | `77 C` |
+| `0.760 V` | `1.60 GHz` | `77 C` |
+| `0.770 V` | `1.65 GHz` | `75 C` |
+| `0.780 V` | `1.70 GHz` | `75 C` |
+| `0.790 V` | `1.75 GHz` | `75 C` |
+| `0.800 V` | `1.80 GHz` | `70 C` |
+| `0.810 V` | `1.85 GHz` | `75 C` |
+
+How to use it:
+
+- It is one part of one lot, swept at junction temperatures from `48 C` to `85 C`. It is a characterized point
+  set, not a rating: other parts may hold more or less at the same voltage, and a host still judges each part by its
+  own error rate.
+- Below `0.680 V` the sweep has no row, so the envelope gives no clock there; above `0.810 V` it gives no more than
+  `1.85 GHz`.
+- None of its rows is above `85 C`, the top of the operating junction range; a part run hotter is outside it.
+- On a series stack the core voltage of each ASIC is the stack voltage divided by its series levels (one ASIC's two
+  internal stacks, [Core Rails And Voltage Architecture](#core-rails-and-voltage-architecture), make up one level).
+- No public source states a rated maximum clock for the part. The PLLs themselves span `16 MHz` to `3200 MHz`
+  ([Internal PLLs](#internal-plls)), which bounds what can be programmed, not what the part holds.
+
 ### What a J/TH figure counts
 
 `[BZM2-PWR-001]` `[BZM2-PWR-002]`

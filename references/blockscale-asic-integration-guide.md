@@ -496,10 +496,15 @@ from them:
   a margin to be set per board.
 - **Do not block work dispatch for a run of PLL sets.** Each set holds whatever path it is issued from. If that is
   the chain's only dispatch path, the whole chain idles for the whole sequence.
-- **Count every set as a cost to its whole chain.** Measured on the RDS, one set idled the rest of its chain for about
-  half a second, and larger bursts cost more per set, not less. A tuner that raises one step at a time should not
+- **Count every set as a cost to its whole chain.** Measured on the RDS, one set cost the rest of its chain about half a
+  second of counted results, and larger bursts cost more per set, not less. There the engines went on hashing; the host
+  discarded what they found (next point). A tuner that raises one step at a time should not
   retry a clock an ASIC has just come down from: the round trip costs two sets and gains nothing. See
   [RDS reference measurements](rds-measured-reference.md#live-clock-changes-on-a-hashing-chain).
+- **Count only dispatches that reached the engines in the result history.** A host that matches results to its few
+  newest dispatches, and lets a set cut a dispatch short, must not let the cut dispatch push older work out of that
+  history: the engines are still working on the older dispatch, and its results are good. On the RDS this alone
+  accounted for the half second per set.
 
 Not yet established: whether these parts lock and run cleanly below 800 MHz in a hashing system.
 

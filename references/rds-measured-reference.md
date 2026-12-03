@@ -530,15 +530,40 @@ observations is in the Integration Guide, [Live clock changes](blockscale-asic-i
   work to the chain, so for the length of every set no ASIC on the chain received new work, and a round of 100 sets
   held the chain for most of ten minutes. The frames line up with that hold. Whether the ASIC clears the bit
   because its work ran out, or because of a PLL write elsewhere on the chain, is not separated by these measurements.
-- **Each set costs the rest of the chain about half a second of hashing** (MJ-TUNE-04 runs
+- **Each set costs the rest of the chain about half a second of counted results** (MJ-TUNE-04 runs
   fx1-20261202T144901Z and fx3-20261203T125154Z, bonanza, three chains of 100 ASICs; 309 and 2,203 sets). Per chain and
   per 60 s poll, the hits of the ASICs that were NOT set in that poll, against each one's own clock and its own yield per
   MHz, fell by 0.69 % and 0.74 % of the poll per set made on the chain in it, and by 0.06 % more in the poll after. That
   is 0.45 s (SE 0.01) and 0.48 s (SE 0.02) of the whole chain's hashing per set, about the median spacing of one set
-  to the next on a chain (0.40 and 0.45 s): the chain idles for the length of the set, as the starvation above says.
+  to the next on a chain (0.40 and 0.45 s). The chips were not idle for it: the bullets below show the host discarding
+  their results.
 - **Sets in one larger burst cost more each, not less.** In those two runs a burst of 1 to 9 sets cost under 0.27 s
   of the chain per set, and a burst of 20 or more about 0.47 s per set. Gathering a chain's moves into one burst does
-  not amortise their cost; only fewer sets do.
+  not amortise their cost in that firmware; the next bullets say why.
+- **Where one set's time goes.** The same runs kept a record of every register read. A set there is 14 reads of the
+  ASIC being set, one after another: six before its writes, one lock read per PLL, and six after. The writes and the
+  wait between them took a median 2.5 ms, and in every set that ran to its end the first lock read found both PLLs locked, so no time went
+  to waiting for lock. A read took a median 15 ms from being sent to its reply reaching the port, and about 27 ms in
+  all before the next read went out. Per chain, a set ran a median 0.33 to 0.44 s from its first read to its last
+  reply (mean 0.47 to 0.67 s).
+- **Sets ran back to back, and each one cut a dispatch short.** The median gap from one set's last reply to the next
+  set's first read on the same chain was 32 to 41 ms, while writing new work to every engine of a chain takes about
+  350 ms. Each chain logged about one abandoned dispatch per set (fx3: 965 to 1,012 per chain against 893 to 976 sets).
+- **The chips kept hashing; the host threw their results away.** That firmware matches each result to the four
+  newest dispatches it has begun. A dispatch begun in the gap between two sets and cut short by the next counts as one
+  of the four, although it reached few engines or none, so after a few such sets the dispatch the engines are still
+  working on is no longer one of the four and every result from it is discarded as stale or as having no dispatch. In
+  fx3 those two discards were 2.47 % of the chain's matched results over the scored span (t 2043 to 15385 s); the
+  half-second-per-set figure predicts 2.6 % over the same span (2,203 sets x 0.479 s over three chains). In fx1, with
+  308 sets, they were 0.36 %. A burst of up to three sets leaves the last completed dispatch among the four, which is
+  why short bursts cost little. Results with the nonce-valid bit clear rose with the time sets held the chain as well
+  (14 % of matched results in fx3, 1.9 % in fx1); what makes the ASICs send them is still not separated.
+- **An engine does not run out of work in a second.** Each job is searched over its nonce window once per time step,
+  for the step count the host programs, and in the continuous mode the engine starts the same job again when it is done
+  and no new job is waiting. `[BZM2-ENG-008]` With a hundredth of the nonce space per ASIC, 61 time steps and an engine
+  stepping at a third of a `1.1 GHz` clock, one job lasts about 7 s (arithmetic from
+  [Hashes per clock](blockscale-asic-integration-guide.md#hashes-per-clock)), so a half-second pause in dispatch does
+  not idle the engines.
 - **So a one-step raise must hold for a long time to pay for itself.** A raise of one grid step `df` on one ASIC adds
   `df` to a chain whose clocks sum to `F` and costs it about 0.45 s of `F`: it repays its own set only after about
   `0.45 x F / df` seconds, about 2.2 h for 100 ASICs near 1,125 MHz and a 6.25 MHz step. A raise that is lowered again

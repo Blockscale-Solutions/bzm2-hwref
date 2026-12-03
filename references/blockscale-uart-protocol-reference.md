@@ -621,6 +621,7 @@ Required setup before job submission:
 - program `Target` at `0x44` (the header's `nBits`; see
   [Result threshold and the target register](#result-threshold-and-the-target-register))
 - program `ZerosToFind` at `0x49`
+- program `TimestampCount` at `0x48`: the number of time steps per job, less one, with bit 7 for continuous mode
 - load the four midstates beginning at `0x10`
 
 `StartNonce` and `EndNonce` are written against the **addressable engine id** -
@@ -635,6 +636,12 @@ position cannot be windowed by some undocumented means, and this reference does
 not claim the stronger thing.
 
 Both endpoints must be even. `[BZM2-ENG-004]`
+
+`TimestampCount` sets how long one job lasts. The engine searches its nonce window, steps the time by one, and searches
+the window again, for the register's value plus one time steps (a value of 0 means one pass). With bit 7 set the engine
+runs in continuous mode: when the job is done and no new job is waiting, it starts the same job again rather than
+stopping. `[BZM2-ENG-008]` A host that sets bit 7 must therefore stop engines by resetting them; withholding work does
+not take the load off.
 
 ### Four-write sequence
 

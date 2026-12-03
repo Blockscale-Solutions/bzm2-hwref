@@ -530,6 +530,19 @@ observations is in the Integration Guide, [Live clock changes](blockscale-asic-i
   work to the chain, so for the length of every set no ASIC on the chain received new work, and a round of 100 sets
   held the chain for most of ten minutes. The frames line up with that hold. Whether the ASIC clears the bit
   because its work ran out, or because of a PLL write elsewhere on the chain, is not separated by these measurements.
+- **Each set costs the rest of the chain about half a second of hashing** (MJ-TUNE-04 runs
+  fx1-20261202T144901Z and fx3-20261203T125154Z, bonanza, three chains of 100 ASICs; 309 and 2,203 sets). Per chain and
+  per 60 s poll, the hits of the ASICs that were NOT set in that poll, against each one's own clock and its own yield per
+  MHz, fell by 0.69 % and 0.74 % of the poll per set made on the chain in it, and by 0.06 % more in the poll after. That
+  is 0.45 s (SE 0.01) and 0.48 s (SE 0.02) of the whole chain's hashing per set, about the median spacing of one set
+  to the next on a chain (0.40 and 0.45 s): the chain idles for the length of the set, as the starvation above says.
+- **Sets in one larger burst cost more each, not less.** In those two runs a burst of 1 to 9 sets cost under 0.27 s
+  of the chain per set, and a burst of 20 or more about 0.47 s per set. Gathering a chain's moves into one burst does
+  not amortise their cost; only fewer sets do.
+- **So a one-step raise must hold for a long time to pay for itself.** A raise of one grid step `df` on one ASIC adds
+  `df` to a chain whose clocks sum to `F` and costs it about 0.45 s of `F`: it repays its own set only after about
+  `0.45 x F / df` seconds, about 2.2 h for 100 ASICs near 1,125 MHz and a 6.25 MHz step. A raise that is lowered again
+  sooner, or retried and reverted, is a net loss to the chain.
 - **One unexplained burst.** The two chains with no sets showed one short burst of such frames, at about 915 s into
   the run, with no set running anywhere. Its trigger was not measured.
 - **Counting the frames as wrong results distorts an error ratio.** Counted as wrong, they turned that run's

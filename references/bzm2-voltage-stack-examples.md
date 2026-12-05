@@ -11,7 +11,7 @@ to multi-ASIC strings. It makes no new claim about the silicon.
   [voltage sensor channels](blockscale-asic-integration-guide.md#voltage-sensor-channels) table, and the
   [Hardware Implementations Survey](bzm2-hardware-implementations.md).
 - **How to read this page:**
-  - the RDS section covers topology and reasoning; observed values are in the [RDS reference measurements](rds-measured-reference.md);
+  - the RDS section covers topology and reasoning; observed values from the RDS are outside this reference (the RDS is one implementation, not part of the ASIC's design);
   - every statement about an open-source board is cited to a repository, a commit and a file;
   - anything that cannot be read from a public source is marked **unconfirmed** or **not public**;
   - failure behaviour is circuit reasoning, not a measurement, and is marked **inferred**;
@@ -54,7 +54,7 @@ the division follows the load. That is why a stacked board has to keep every lev
 
 ## Primary example: RDS (production system; 3 boards on one rail)
 
-**Basis:** structure and reasoning. Values observed on an RDS are in the [RDS reference measurements](rds-measured-reference.md).
+**Basis:** structure and reasoning. The RDS is an implementation built around the ASIC, not part of its design; system-level facts about it (supplies, cords, firmware, measured values) are out of scope for this reference.
 
 ### Structure
 
@@ -195,7 +195,7 @@ action is **on/off**.
 ### Not public (RDS)
 
 - string current and the per-level spread, and how the spread varies with load (the board rails at one setpoint
-  and the domain-level deviation are in [RDS reference measurements](rds-measured-reference.md#rails-and-level-deviation));
+  and the domain-level deviation are RDS observations, outside this reference);
 - the calibration range of the setpoint;
 - `VDD_HASH` absolute maximum and default trip thresholds;
 - whether the board has per-level bypass or bleed elements;

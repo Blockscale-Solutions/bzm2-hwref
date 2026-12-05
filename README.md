@@ -11,7 +11,6 @@ Hardware Reference Documentation for the Bonanza Mine 2 ASIC (Intel® Blockscale
 | bringing up a board for the first time | [Integration Guide](references/blockscale-asic-integration-guide.md), *Power-Up And Bring-Up Sequence* (with its flowchart), then the [UART and TDM Protocol Reference](references/blockscale-uart-protocol-reference.md) for `NOOP` and enumeration, and the Board Design Guide's *First-article bring-up checklist* |
 | writing host software or a driver | [UART and TDM Protocol Reference](references/blockscale-uart-protocol-reference.md), then the Integration Guide's *Mining Programming Model* and *Telemetry And Protection* |
 | stacking ASICs in series | [Voltage-Stack Topology Examples](references/bzm2-voltage-stack-examples.md), then the Integration Guide's *Core Rails And Voltage Architecture* |
-| looking for measured data | [RDS Reference Measurements](references/rds-measured-reference.md): observations from one unit, not specification |
 
 ## Documentation
 
@@ -44,12 +43,6 @@ Hardware Reference Documentation for the Bonanza Mine 2 ASIC (Intel® Blockscale
   BZM2 boards and firmware (bitaxeBIRDS, bitaxeBonanza, Satoshi Starter, HashBed, EmberOne01,
   bonanza-bridge-fw, Mujina) across a maturity/availability spectrum — from fully public OSHW to
   boards still in private hardware development — with topologies, controller/bridge choices, and status
-
-- [RDS Reference Measurements](references/rds-measured-reference.md) — observed data from one RDS
-  unit, kept apart from the specification: which software board is which hashboard, heat by board
-  across the stock profiles, rail and level-deviation readings, the power feeds, the supply's fan power
-  and the wall's overhead, close order for the chain ports, live clock changes and the error ratio at a
-  fixed start
 
 **Product collateral:**
 - [Product Brief](Product%20Brief%20v012623.pdf)

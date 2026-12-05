@@ -1,6 +1,6 @@
 # Lab chart placeholders (contributor planning notes)
 
-These placeholders and capture schemas are planning material for future measured charts. They are not part of the published site (the Pages workflow only copies `references/` and `drawings/`). Published measurements live in [`references/rds-measured-reference.md`](../../references/rds-measured-reference.md).
+These placeholders and capture schemas are planning material for future measured charts. They are not part of the published site (the Pages workflow only copies `references/` and `drawings/`). RDS measurements are not published in this repository.
 
 ## Purpose
 

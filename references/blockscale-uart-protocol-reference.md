@@ -132,8 +132,7 @@ The two stacks carry the same number of positions. The engine count per stack fo
 position, which is vendor-stated `[BZM2-ENG-005]`.
 
 On an RDS, result frames captured under the stock firmware came from exactly these 236 positions, and from none of
-the four holes or any coordinate outside the grid; see
-[Engine grid and IDs on a stock chain](rds-measured-reference.md#engine-grid-and-ids-on-a-stock-chain).
+the four holes or any coordinate outside the grid.
 
 Not established: where rows and columns sit physically on the die, which PLL index clocks which stack, and how the
 row group that `MULTICAST_WRITE` addresses relates to a grid row.
@@ -786,8 +785,7 @@ positions, or on two ASICs, returns the same nonces from each. `[BZM2-HASH-004]`
 
 Measured on an RDS: with a disjoint window per ASIC, all but `0.024 %` of the results flagged valid carried a counter
 inside their own ASIC's window, and each of the four job slots returned counters spread evenly over the whole window, odd
-and even alike (see
-[RDS reference measurements](rds-measured-reference.md#nonce-windows-and-job-slots)). Even endpoints do not mean that
+and even alike. Even endpoints do not mean that
 only even counters are searched.
 
 The Mujina BZM2 reference firmware gives each ASIC one hundredth of the counter space and each position its own merkle

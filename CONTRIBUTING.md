@@ -32,7 +32,7 @@ Documents and figures are specifications for integrators. Write them in plain sp
 
 - **No invented numbers.** Do not publish hashrates, temperatures, efficiencies, pad IDs, voltages or opcodes that are not backed by a public source or by a measurement recorded with its case and run. Charts wait for measured data; placeholders live in [`docs/lab-charts/`](docs/lab-charts/README.md) until then.
 - **No NDA or vendor-confidential material.** Do not reproduce Product Brief content, vendor package art, vendor part selections or net names. The Product Brief PDF in the repository root is vendor collateral and is not republished.
-- **Publish-safe topology only for the RDS.** Structure and reasoning are published; hostnames, filesystem paths, serial numbers and raw measurements are not, unless they are recorded as a measured figure in `references/rds-measured-reference.md` with its run.
+- **Publish-safe topology only for the RDS.** Structure and reasoning are published; hostnames, filesystem paths, serial numbers and raw measurements are not. Measured RDS data is not published in this repository: the RDS is an implementation, not part of the ASIC design, and its observations are kept with the implementation.
 - **Performance figures** (`N GH/s`, `J/TH`) need a case id or run id on the same line and must not read as final, peak or maximum.
 - Run `tools/rds/check-public.sh` from `Blockscale-Solutions/mujina-bzm2-dev` (branch `rds/stock-image`) against your changed tree before opening a PR.
 
@@ -45,8 +45,8 @@ Factual claims carry an opaque id such as `[BZM2-ENG-002]`, listed in [`CLAIMS.m
 
 ## Spec text and observed data
 
-- Specification text (what the ASIC requires and how to design for it) lives in the guides and references. Observed data from the RDS lives only in `references/rds-measured-reference.md`, which opens with a banner saying so.
-- In that page, prose refers to runs by a short label (for example *hp2-1*). Full run ids appear only in the run tables and the figure tables. Do not put run ids, case ids or process notes in the spec documents; state what a host should do and link to the observation.
+- Specification text (what the ASIC requires and how to design for it) lives in the guides and references. Observed data from the RDS, and other facts about that system (its supplies, firmware and measured values), are out of scope for this reference.
+- Do not put run ids, case ids or process notes in the spec documents; state what a host should do.
 
 ## Drawings
 

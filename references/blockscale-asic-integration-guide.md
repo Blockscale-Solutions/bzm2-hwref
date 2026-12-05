@@ -325,9 +325,7 @@ clock, the core voltage and the temperature, and the test or run it came from.
 
 On the RDS only the supply output and the wall are measured; the board controller does not report a board current, so
 no board-rail or core-level figure can be formed from the RDS's own instruments. The gap between the supply output and
-the wall is modelled in
-[Stock supply, fan power and the wall's overhead](rds-measured-reference.md#stock-supply-fan-power-and-the-walls-overhead),
-and the supply's own input report is shown there not to be a wall meter.
+the wall is a property of the supply and the wall's other loads, and the supply's own input report is not a wall meter.
 
 Not established: a measured difference between core-level and board-input power on any BZM2 board.
 
@@ -482,8 +480,7 @@ Not established:
 
 ### Live clock changes on a hashing chain
 
-Observations from live PLL moves on an RDS chain are in
-[RDS reference measurements](rds-measured-reference.md#live-clock-changes-on-a-hashing-chain). What a host should take
+Observations from live PLL moves on an RDS chain bear on this. What a host should take
 from them:
 
 - **A live move of the feedback divider alone re-locks.** Read lock back after each set.
@@ -499,8 +496,7 @@ from them:
 - **Count every set as a cost to its whole chain.** Measured on the RDS, one set cost the rest of its chain about half a
   second of counted results, and larger bursts cost more per set, not less. There the engines went on hashing; the host
   discarded what they found (next point). A tuner that raises one step at a time should not
-  retry a clock an ASIC has just come down from: the round trip costs two sets and gains nothing. See
-  [RDS reference measurements](rds-measured-reference.md#live-clock-changes-on-a-hashing-chain).
+  retry a clock an ASIC has just come down from: the round trip costs two sets and gains nothing.
 - **Count only dispatches that reached the engines in the result history.** A host that matches results to its few
   newest dispatches, and lets a set cut a dispatch short, must not let the cut dispatch push older work out of that
   history: the engines are still working on the older dispatch, and its results are good. On the RDS this alone
@@ -592,8 +588,8 @@ What follows for a host that keeps per-part records (operating points, error his
 - Key each record by the board's own identity and the part's position on its chain. A record cannot follow a part
   that moves to another board or position.
 - Re-check the binding by behaviour before trusting a stored record: a board's pattern of per-part die temperatures
-  repeats from run to run ([Board identity](rds-measured-reference.md#board-identity)), and so does each part's
-  clock at a fixed error ([Per-part clocks across calibrations](rds-measured-reference.md#per-part-clocks-across-calibrations)).
+  repeats from run to run, and so does each part's
+  clock at a fixed error.
   A pattern that no longer matches means a board or a part was changed.
 
 ### Broadcast and multicast
@@ -716,8 +712,7 @@ A job carries **four midstates**, one per job slot. They share the merkle root a
 field, so they stand for four different headers. A result's sequence ID says which of the four it was found under.
 
 The model is measured: results rebuilt on it from the job and the result frame meet their threshold at the rate the
-throughput formula predicts (see
-[RDS reference measurements](rds-measured-reference.md#result-rate-against-the-hashes-per-clock-model)).
+throughput formula predicts
 
 ### Hashes per clock
 
@@ -760,14 +755,12 @@ clock: at `1.2 GHz` an engine steps at `400 MHz`, and one engine takes `2^32 / 4
 What is established, and on what basis:
 
 - **The product is measured.** On three RDS boards, the results the chips returned matched positions x `4 / 3` x
-  clock, at the threshold in force, to within `0.08 %` once the results the host dropped were counted (see
-  [RDS reference measurements](rds-measured-reference.md#result-rate-against-the-hashes-per-clock-model)). It agrees
+  clock, at the threshold in force, to within `0.08 %` once the results the host dropped were counted on an RDS. It agrees
   with the vendor's figure per clock. It also settles which clock the formula counts: the frequency read back from the
   PLL is the one the engines divide by three. A formula read against any other clock would miss the measured rate by
   a whole factor.
 - **The four slots run at one rate, measured.** In one run the four job slots returned result totals within `0.44 %`
-  of one another, each within two standard deviations of their mean on counting statistics (run *tune-b0-2*, see
-  [RDS reference measurements](rds-measured-reference.md#result-rate-against-the-hashes-per-clock-model)).
+  of one another, each within two standard deviations of their mean on counting statistics (run *tune-b0-2*).
   `[BZM2-HASH-008]` That is what four equal engines, one per slot, would show.
 - **The per-engine structure comes from the vendor, partly by inference.** The unrolled pipeline, the third-rate
   engine clocks and the one-engine-per-slot mapping are stated in the vendor's documentation; that one engine cycle is
@@ -813,8 +806,7 @@ firmware at power-on shows it programming `115 C`. Which table a given daemon bu
 sources.
 
 On an RDS at the stock firmware's highest strategy, the hottest sensor reading stayed above that strategy's software
-shutdown level for many minutes without a shutdown; the readings are in
-[RDS reference measurements](rds-measured-reference.md#heat-by-board). No damage rating on the sensor reading is
+shutdown level for many minutes without a shutdown; no damage rating on the sensor reading is
 available.
 
 Open questions in this section: the sensor-to-junction offset, which threshold table the stock daemon applies per
@@ -834,8 +826,7 @@ lower clocks its junction would sit below the operating range. Above `85 C` thro
 
 On an RDS near `345 mV` per internal stack, a fit of each part's error ratio against its clock and its own sensor
 reading gives fewer errors at a fixed clock as the part warms, the same direction; the fit is confounded with fan duty
-and load, and another reading of the same unit disagreed in sign
-([Error ratio against the part's own temperature](rds-measured-reference.md#error-ratio-against-the-parts-own-temperature)).
+and load, and another reading of the same unit disagreed in sign.
 
 What follows for a host:
 
@@ -951,8 +942,7 @@ Recommended policy, which follows from the above:
 - **Read which ASIC tripped before the power goes.** The chain's trip line names no part; the stream and `0x31` do,
   and both are gone once the board is off.
 - **Give the board a backstop that needs no host.** A board controller that powers the board down on its own when the
-  host's heartbeat stops covers a host that has hung; the RDS has one, measured in
-  [Operational guidance: close order and kernel fault](rds-measured-reference.md#operational-guidance-close-order-and-kernel-fault).
+  host's heartbeat stops covers a host that has hung; the RDS has one, measured on an RDS.
 
 Not established, and none of it yet observed on an RDS: that the part halves its clock at a trip; whether the trip
 output follows the latched status or the live comparison; and that the controller firmware on a shipped board behaves
@@ -1012,8 +1002,7 @@ It reads below `1.0` for these reasons:
   gated, the pass rate falls by their share. Count only positions known to be present and running.
 
 With wrong and dropped results accounted for, the measured pass rate on an RDS was `(1 - error ratio) x (1 - dropped
-share)` to within `0.08 %` on each board (see
-[RDS reference measurements](rds-measured-reference.md#result-rate-against-the-hashes-per-clock-model)).
+share)` to within `0.08 %` on each board
 
 A pass rate is a count, so it carries counting noise: one window scatters by about `1 / sqrt(expected results)` around
 its mean, and a short window can read above `1.0`. At 100 expected results that is about 10 %. Size windows from the
@@ -1021,8 +1010,7 @@ expected count, and do not read a window too short to resolve the difference bei
 
 ### Start-frequency calibration
 
-Error ratios at a uniform `800 MHz` start, measured on an RDS, are in
-[RDS reference measurements](rds-measured-reference.md#error-ratio-at-a-fixed-start). They show a few high-error ASICs
+Error ratios at a uniform `800 MHz` start, measured on an RDS, show a few high-error ASICs
 on each board, boards that differ even without them, and a ratio that differs between runs of the same board. What to
 take from this for a calibration design:
 
@@ -1035,8 +1023,7 @@ take from this for a calibration design:
 
 ### How far a pooled error ratio can be trusted
 
-Repeats of one start-frequency search on one RDS board, with the pooled figure and the per-ASIC counts for each run, are
-in [RDS reference measurements](rds-measured-reference.md#error-ratio-across-repeats-on-one-board). They show a pooled
+Repeats of one start-frequency search on one RDS board, with the pooled figure and the per-ASIC counts for each run, show a pooled
 board figure that lands on both sides of a fixed edge from one repeat to the next, and a high-error tail made of the
 same ASICs every time. What to take from this for a calibration design:
 
@@ -1064,8 +1051,7 @@ grade bounds a part; it does not fix the clock the part holds, and the part does
 
 Within one system the spread is large and it repeats. On an RDS, the stock calibration's per-part clocks at one
 setpoint spread by about `45 MHz` (one standard deviation), and a repeat calibration twelve days later put each part
-back within `6.25 MHz` for more than half of them and within `25 MHz` for nearly all
-([Per-part clocks across calibrations](rds-measured-reference.md#per-part-clocks-across-calibrations)). A part's rank
+back within `6.25 MHz` for more than half of them and within `25 MHz` for nearly all. A part's rank
 largely survives a change of voltage. The repeat agreed least when the room was several degrees warmer.
 
 What follows for a per-part record:
@@ -1195,5 +1181,3 @@ Relevant follow-on documents:
 
 - [UART and TDM Reference](blockscale-uart-protocol-reference.md) - the
   protocol companion to this guide
-- [RDS Reference Measurements](rds-measured-reference.md) - observed data from one RDS unit, kept apart from this
-  specification

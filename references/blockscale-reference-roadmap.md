@@ -35,7 +35,6 @@ Out of scope:
 | Parts and approaches for translators, UART bridges, clock, VCORE control, protection, thermal | [Reference Design Guidance](bzm2-reference-design-guidance.md) |
 | Worked voltage-stack topologies and their failure reasoning | [Voltage-Stack Topology Examples](bzm2-voltage-stack-examples.md) |
 | Known boards and firmware, by maturity | [Hardware Implementations Survey](bzm2-hardware-implementations.md) |
-| Observed data from one RDS unit | [RDS Reference Measurements](rds-measured-reference.md) |
 
 ## Host capabilities the reference describes
 

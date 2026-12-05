@@ -110,7 +110,7 @@ being named.
 
 ### Engine grid: rows, columns and stacks
 
-`[BZM2-ENG-007]`
+`[BZM2-ENG-007]` `[BZM2-ENG-006]`
 
 The two fields of the engine identifier name a position on a grid of **20 rows by 12 columns**: `row` runs `0` to
 `19` and `col` runs `0` to `11`. A **row** is one value of the identifier's low six bits; the twelve positions that
@@ -131,8 +131,8 @@ Rows divide the positions between the two engine stacks:
 The two stacks carry the same number of positions. The engine count per stack follows from the four engines per
 position, which is vendor-stated `[BZM2-ENG-005]`.
 
-On an RDS, result frames captured under the stock firmware came from exactly these 236 positions, and from none of
-the four holes or any coordinate outside the grid.
+In a capture of a 100-device chain on a 3-board implementation, result frames under the stock firmware came from
+exactly these 236 positions, and from none of the four holes or any coordinate outside the grid.
 
 Not established: where rows and columns sit physically on the die, which PLL index clocks which stack, and how the
 row group that `MULTICAST_WRITE` addresses relates to a grid row.
@@ -226,12 +226,15 @@ Use broadcast when you need:
 
 #### A broadcast read is answered by every device, under its own ID
 
-`[BZM2-UART-001]`
+`[BZM2-UART-001]` `[BZM2-UART-003]`
 
 `0xFF` addresses the request; it does not appear in any reply. A broadcast register read is answered by the devices on
 the chain one by one, and each answer carries that device's own `ASIC_ID` in the ID field, not `0xFF`. On a 100-device
 RDS chain, one broadcast register read drew 99 replies in the capture, each under a distinct ID and none under `0xFF`
 (MJ-OBS-01, run `20260921T144604Z`).
+
+A 100-device chain on a 3-board implementation, numbered by the stock firmware, answered under IDs `0x00` to `0x63`, one
+per device.
 
 The opposite assumption fails silently. A host that broadcasts a read and waits for a reply whose ID equals `0xFF`
 times out while the chain is answering correctly, with no error and no malformed frame to show the request was wrong.

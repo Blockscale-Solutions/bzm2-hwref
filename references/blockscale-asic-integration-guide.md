@@ -480,6 +480,8 @@ Not established:
 
 ### Live clock changes on a hashing chain
 
+`[BZM2-PLL-001]` `[BZM2-PLL-002]`
+
 Observations from live PLL moves on an RDS chain bear on this. What a host should take
 from them:
 
@@ -1010,7 +1012,9 @@ expected count, and do not read a window too short to resolve the difference bei
 
 ### Start-frequency calibration
 
-Error ratios at a uniform `800 MHz` start, measured on an RDS, show a few high-error ASICs
+`[BZM2-CAL-001]` `[BZM2-CAL-002]` `[BZM2-CAL-003]`
+
+Error ratios at a uniform `800 MHz` start, measured on a 3-board implementation, show a few high-error ASICs
 on each board, boards that differ even without them, and a ratio that differs between runs of the same board. What to
 take from this for a calibration design:
 
@@ -1023,7 +1027,9 @@ take from this for a calibration design:
 
 ### How far a pooled error ratio can be trusted
 
-Repeats of one start-frequency search on one RDS board, with the pooled figure and the per-ASIC counts for each run, show a pooled
+`[BZM2-CAL-004]` `[BZM2-CAL-005]`
+
+Repeats of one start-frequency search on one board of a 3-board implementation, with the pooled figure and the per-ASIC counts for each run, show a pooled
 board figure that lands on both sides of a fixed edge from one repeat to the next, and a high-error tail made of the
 same ASICs every time. What to take from this for a calibration design:
 
@@ -1043,7 +1049,7 @@ same ASICs every time. What to take from this for a calibration design:
 
 ### Speed grades and the per-part spread
 
-`[BZM2-CAL-007]` `[BZM2-CAL-008]` `[BZM2-CAL-009]`
+`[BZM2-CAL-007]` `[BZM2-CAL-008]` `[BZM2-CAL-009]` `[BZM2-CAL-011]`
 
 Parts are sorted into speed grades at final test, by their leakage current at a fixed core voltage and by their pass
 rate at a fixed fast clock and junction temperature. Parts of different grades are not to be mixed in one system. A
@@ -1051,7 +1057,8 @@ grade bounds a part; it does not fix the clock the part holds, and the part does
 
 Within one system the spread is large and it repeats. On an RDS, the stock calibration's per-part clocks at one
 setpoint spread by about `45 MHz` (one standard deviation), and a repeat calibration twelve days later put each part
-back within `6.25 MHz` for more than half of them and within `25 MHz` for nearly all. A part's rank
+back within `6.25 MHz` for more than half of them and within `25 MHz` for nearly all. Within one board the stored clocks run from the lowest part to the highest over `131.25` to `212.5 MHz`, and under the
+Mujina reference firmware the per-part end clocks span `193.75` to `312.5 MHz` per board. A part's rank
 largely survives a change of voltage. The repeat agreed least when the room was several degrees warmer.
 
 What follows for a per-part record:
